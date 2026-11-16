@@ -1,0 +1,57 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage{amsmath,booktabs}
+\usepackage[per-mode=symbol]{siunitx}
+\usepackage{parskip}
+\pagestyle{empty}
+\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}
+{\large\bfseries BIP Design and Development of PE Converters -- Deliverable A}\\[2pt]
+{\bfseries Operating point, boost inductance, $I_{L,\max}$ and trip level (one phase)}\\[2pt]
+Laurenz Untiedt \quad|\quad 13 Nov 2026
+\end{center}
+
+\textbf{1. Operating point.}
+One fast leg (A) with the slow leg, $P_o=\SI{2.2}{kW}$, $V_{in}=\SI{230}{V_{rms}}$, $V_o=\SI{400}{V}$, $f_{sw}=\SI{100}{kHz}$.
+Assumed efficiency $\eta=0.975$ (TI reports 98.6\,\% at \SI{6.6}{kW}; a lower value is taken for a single phase in the lab, which is conservative for the current).
+\begin{align*}
+I_{in,rms}&=\frac{P_o}{\eta V_{in}}=\frac{2200}{0.975\cdot 230}=\SI{9.81}{A}, \qquad
+I_{pk}=\sqrt2\, I_{in,rms}=\SI{13.87}{A}, \qquad \hat V_{in}=\sqrt2\cdot230=\SI{325.3}{V}.
+\end{align*}
+This is within the limit of \SI{10}{A_{rms}} for single-phase operation. Duty cycle at the line peak: $d=1-\hat V_{in}/V_o=0.187$. Including the HF ripple, the inductor rms current is $I_{L,rms}=\sqrt{\overline{i_L^2}+\overline{\Delta I_L^2}/12}\approx\SI{9.97}{A}$ (with the $L$ chosen below).
+
+\textbf{2. Choice of $L$.}
+Ripple target at the line peak: $\Delta I_L \le 35\,\%$ of $I_{pk}$, i.e.\ $\le\SI{4.9}{A_{pp}}$. Reasons: (i) 20--40\,\% is the usual range for CCM PFC; a smaller ripple needs more inductance, i.e.\ more turns and a larger $L I^2$, which is harder for the small cores in Part B; a larger ripple raises the peak current, the flux swing $\Delta B$ and thus the core loss. (ii) CCM: the condition $i_L>\Delta I_L/2$ is hardest near the zero crossing and requires $I_{pk}>\hat V_{in}/(2Lf_{sw})=\SI{12.9}{A}$. At \SI{2.2}{kW} ($I_{pk}=\SI{13.9}{A}$) the converter is therefore in CCM over the whole line cycle (down to $\approx\SI{2.05}{kW}$). At partial load it enters DCM around the zero crossings ($\pm\ang{35}$ at \SI{1.1}{kW}, $\pm\ang{64}$ at \SI{550}{W}), which is normal for CCM PFC and has to be handled by the current controller. (iii) The resulting value equals the inductance for which the TIDA-01604 board, current sensing and TI control software were designed, so the reference values can be used as a starting point for the current-loop tuning in Part C. From Eq.\,(4):
+\[
+L \ge \frac{\hat V_{in}\,(1-\hat V_{in}/V_o)}{\Delta I_L\, f_{sw}} = \frac{325.3\cdot0.187}{4.9\cdot 10^5}\approx\SI{124}{\micro H}
+\quad\Rightarrow\quad \boxed{L=\SI{126}{\micro H}}
+\]
+This equals the TI reference value, which is reasonable because one TIDA-01604 phase carries the same power (\SI{6.6}{kW}/3).
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & $L=\SI{126}{\micro H}$ (chosen) & $L=\SI{150}{\micro H}$ (alternative) \\
+\midrule
+$\Delta I_L$ at line peak & \SI{4.82}{A_{pp}} (35\,\%) & \SI{4.05}{A_{pp}} (29\,\%)\\
+$\Delta I_{L,\max}=V_o/(4Lf_{sw})$ at $|v_{in}|=\SI{200}{V}$ & \SI{7.94}{A_{pp}} & \SI{6.67}{A_{pp}}\\
+$I_{L,\max}=I_{pk}+\Delta I_L/2$ & \SI{16.3}{A} & \SI{15.9}{A}\\
+Stored energy $\tfrac12 L I^2$ at trip level (\SI{20}{A}) & \SI{25.2}{mJ} & \SI{30.0}{mJ}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The \SI{150}{\micro H} option lowers the peak current by only \SI{0.4}{A} but needs 19\,\% more stored energy, so \SI{126}{\micro H} is kept.
+
+\textbf{3. Worst-case peak current.}
+Evaluating $i_L(\theta)+\Delta I_L(\theta)/2$ over the half line cycle gives the maximum at the line peak ($\theta=90^\circ$), even though the ripple itself is largest at $|v_{in}|=V_o/2$ (there: $8.5+4.0=\SI{12.5}{A}$):
+\[
+I_{L,\max}=I_{pk}+\frac{\Delta I_L}{2}=13.87+\frac{4.82}{2}=\boxed{\SI{16.3}{A}}
+\]
+With an inductance tolerance of $-10\,\%$ ($L=\SI{113}{\micro H}$): $\Delta I_L=\SI{5.36}{A}$, $I_{L,\max}=\SI{16.6}{A}$.
+
+\textbf{4. Hardware over-current trip level.}
+\[
+\boxed{I_{trip}=\SI{20}{A}}\quad(\approx 1.23\,I_{L,\max})
+\]
+The margin of about \SI{3.5}{A} covers the $L$ tolerance (\SI{+0.3}{A}), current-sensor and CMPSS comparator tolerance, overshoot of the current reference during load steps and soft start, and lower efficiency than assumed. A higher trip level would increase the required $L I_{trip}$ product and thus the core size. \textbf{The inductor in Part B is designed not to saturate at \SI{20}{A}} (at the hot-spot temperature), i.e.\ with $L I_{trip} = \SI{2.52}{mWb}$.
+\end{document}

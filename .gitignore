@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+# MATLAB / Simulink
+slprj/
+*.slxc
+*.asv
+*.autosave
+# PLECS
+*.plecs~
+# Python
+__pycache__/
+.venv/
+# Code Composer Studio
+C_firmware/**/Debug/
+C_firmware/**/Release/
+C_firmware/**/.launches/
+C_firmware/**/targetConfigs/*.ccxml.bak
