@@ -34,6 +34,17 @@ Abgaben jeweils per Mail an Annick Dexters (annick.dexters@kuleuven.be).
 - **Deniz:** Kerndaten (A_e, l_e, V_e, Wickelraum, A_L) + Verlustdaten 3F3/3F36 aus Ferroxcube-Datenblättern → `B_inductor/`
 - **Laurenz:** Auslegung aller 8 Kerne, Entscheidungstabelle, Bericht (LaTeX) → `B_inductor/`
 
+## Workflow
+
+- Nur `main`, alle pushen direkt (keine Pull Requests).
+- Vor dem Arbeiten immer `git pull --rebase`, danach committen und `git push`. Kein `git push --force`.
+- Jeder arbeitet möglichst in seinem Ordner (Laurenz `B_inductor/` + Bericht, Johannes `simulation/`, Deniz Kerndaten). Den LaTeX-Bericht schreibt einer, die anderen liefern Zahlen/Plots.
+- Absprache über WhatsApp, bei Bedarf kurzer Call nach den Q&A-Sessions (Di).
+- **Interne Frist jeweils Do abends**, Freitag gegenlesen und abschicken.
+- Kleine Commits mit kurzer Nachricht (z. B. „Add core data“).
+- Part C: Das CCS-Projekt verwaltet eine Person.
+- Laborwoche: abends Messdaten, Fotos und Code pushen.
+
 ## Struktur
 
 ```
