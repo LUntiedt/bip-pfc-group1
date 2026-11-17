@@ -1,8 +1,9 @@
 # BIP PE Converters – Gruppe 1: SiC Totem-Pole PFC (TIDA-01604)
 
 Gruppe: Laurenz Untiedt · Deniz Eckert · Johannes Rollmann
-Assignment: [`docs/Assignment_PFC_TIDA-01604.md`](docs/Assignment_PFC_TIDA-01604.md)
+Assignment: Mail von Annick Dexters, ca. 08.11.
 Abgaben jeweils per Mail an Annick Dexters (annick.dexters@kuleuven.be).
+Workshop Drosselauslegung (Tim Geboers, 17.11.): Folien und Datenblätter (Kerne + 3F3/3F36) aus seiner Mail vom 17.11.
 
 ## Fristen
 
@@ -10,7 +11,7 @@ Abgaben jeweils per Mail an Annick Dexters (annick.dexters@kuleuven.be).
 |---|---|---|---|
 | A | Fr 13.11. | Arbeitspunkt, L, I_L,max, Trip-Level (1 Seite) | abgegeben (Laurenz, vor Gruppeneinteilung) |
 | A | – | Simulation 1 Phase + 3 Phasen interleaved | offen (Johannes) |
-| B | **Fr 20.11.** | Drosselauslegung 8 Kerne, Entscheidungstabelle, Kernwahl, Wickelplan (max. 6 S.) | offen |
+| B | **So 29.11., 23:59** (vorher Fr 20.11.) | Drosselauslegung 8 Kerne, Entscheidungstabelle, Kernwahl, Wickelplan; an Annick, Tim Geboers in CC | offen |
 | C | Fr 27.11. | Firmware F280049C, kompiliert + läuft ohne Leistung | offen |
 | Lab | 30.11.–03.12. | EnergyVille, Genk | – |
 | Präsentation | Fr 04.12. | jedes Mitglied wird befragt | – |
@@ -27,6 +28,15 @@ Abgaben jeweils per Mail an Annick Dexters (annick.dexters@kuleuven.be).
 | **Trip-Level** | **20 A → Drossel darf bei 20 A und 100 °C nicht sättigen** (L·I = 2,52 mWb) |
 
 Änderungen an diesen Werten bitte in der Gruppe absprechen, B und C bauen darauf auf.
+
+## Vorgaben aus dem Workshop (17.11.)
+
+- Analytische Auslegung für alle 8 Optionen, Vorgehen wie in den Folien: L·I²/2 → Area Product A_p = 2E/(B_m·J·K_u) → Kern/Draht → N, Luftspalt l_g = μ0·N²·A_e/L − l_e/μ_r → B_max = N·I/(l_e/μ + l_g/μ0) → Kernverluste (Steinmetz, Parameter aus Datenblattkurven fitten) → Kupferverluste (Dowell, F_r) → ΔT = R_th·P mit R_th = 0,0457/√V_core[m³].
+- Fazit mit Begründung: bester Entwurf, machbare und verworfene Entwürfe.
+- **Litze im Labor nur:** 80 × 0,20 mm, 90 × 0,10 mm, 200 × 0,20 mm.
+- Beim Bau in EnergyVille wird 1 Drossel gewickelt (Kerne, Litze, Spulenkörper gestellt).
+
+**Achtung Datenblätter:** B_sat(100 °C) für 3F36 laut Kerndatenblatt min. 340 mT (25 kHz, 250 A/m), laut Materialdatenblatt ≈ 420 mT (10 kHz, 1200 A/m); 3F3 ≈ 370 mT. Für 3F3 gibt es in den Kerndatenblättern kein A_L. Wickelfenster und MLT stehen nicht in den Datenblättern (aus Abmessungen/Spulenkörper bestimmen).
 
 ## Aufteilung Part B (Vorschlag)
 
@@ -48,7 +58,6 @@ Abgaben jeweils per Mail an Annick Dexters (annick.dexters@kuleuven.be).
 ## Struktur
 
 ```
-docs/               Assignment, Datenblätter
 A_operating_point/  Deliverable A
 B_inductor/         Rechnung + Bericht Deliverable B
 simulation/         PLECS/Simulink-Modelle
