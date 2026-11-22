@@ -32,7 +32,7 @@ F_SW = 100e3        # Hz
 B_MARGIN = 0.8      # B_max <= 0.8 * B_sat(100 degC), eq. 6
 J = 5.0             # A/mm^2, current density
 FILL = 0.3          # copper fill factor of the window (assignment: 0.3 ... 0.4)
-FILL_MARGINAL = 0.4  # upper end of the range, used to mark "marginal"
+# (assignment range 0.3 ... 0.4; 0.3 is used because of the litz)
 T_HOT_MAX = 100.0   # degC, hot-spot limit
 T_AMB = 25.0        # degC, open lab bench (assumption)
 
@@ -73,17 +73,29 @@ CORES = {
 #     3F3:  reference point 100 kHz, 100 mT, <= 80 kW/m^3 (material spec p.1);
 #           beta = 2.7 read from the slope of the 100 kHz curve (Fig. 6);
 #           alpha not needed, the ripple is at f_ref.
-#     3F36: reference point 500 kHz, 100 mT, ~700 kW/m^3 (material spec p.1);
-#           beta from the two 500 kHz points (50 mT ~90, 100 mT ~700 kW/m^3);
-#           no data at 100 kHz -> alpha must be assumed. alpha = 1 (loss per
-#           cycle independent of f) gives an upper bound; a sensitivity case
-#           with alpha = 2 is printed as well.
+#           The 100 kHz curve starts at about 60 mT; the ripple flux is
+#           slightly below, so the fit is extrapolated a little.
+#     3F36: no data below 500 kHz. Reference = maximum loss at 500 kHz,
+#           100 degC from the core datasheets (W/set at 50 and 100 mT, divided
+#           by Ve), beta from these two points. E65/32/27 has no 3F36 entry, so
+#           the typical material values (~90 / ~700 kW/m^3) are used there.
+#           alpha must be assumed: alpha = 1 (loss per cycle independent of f)
+#           is the conservative choice; alpha = 2 is printed as sensitivity.
+#   Both materials therefore use maximum (datasheet) loss values where they
+#   exist.
 # ---------------------------------------------------------------------------
 MATERIALS = {
     "3F3": dict(Bsat=0.370, mu_r=2000, Pv_ref=80e3, f_ref=100e3, B_ref=0.100,
                 beta=2.7, alpha=1.0),
     "3F36": dict(Bsat=0.340, mu_r=1600, Pv_ref=700e3, f_ref=500e3, B_ref=0.100,
                  beta=math.log(700 / 90) / math.log(2), alpha=1.0),
+}
+# 3F36 maximum loss per core set at 500 kHz, 100 degC: (W at 50 mT, W at 100 mT)
+# Ferroxcube product specifications, p.2
+LOSS_3F36_CORE = {
+    "PQ40/40": (3.2, 24.0),
+    "PQ50/50": (7.9, 53.0),
+    "E55/28/21": (10.0, 64.0),
 }
 ALPHA_3F36_SENS = 2.0
 N_LINE = 2000  # points per half line cycle for the averaging
@@ -136,11 +148,15 @@ def dowell_fr(delta, m=1):
 
 
 def design(core_name, mat_name, litz="80x0.20", alpha=None):
-    core, mat = CORES[core_name], MATERIALS[mat_name]
+    core, mat = CORES[core_name], dict(MATERIALS[mat_name])
     alpha = mat["alpha"] if alpha is None else alpha
     ae = core["Ae"] * 1e-6
     le = core["le"] * 1e-3
     ve = core["Ve"] * 1e-9
+    if mat_name == "3F36" and core_name in LOSS_3F36_CORE:
+        p50, p100 = LOSS_3F36_CORE[core_name]
+        mat["Pv_ref"] = p100 / ve
+        mat["beta"] = math.log(p100 / p50) / math.log(2)
 
     # Step 1: turns for saturation (eq. 6)
     b_max = B_MARGIN * mat["Bsat"]
@@ -179,16 +195,14 @@ def design(core_name, mat_name, litz="80x0.20", alpha=None):
 
     # Feasibility
     reasons = []
-    if fill > FILL_MARGINAL:
-        reasons.append(f"window: fill {fill:.2f} > {FILL_MARGINAL}")
-    elif fill > FILL:
-        reasons.append(f"window marginal: fill {fill:.2f}")
+    # N_sat must fit at the design fill factor; 0.3...0.4 would need a very
+    # good winding, which is not realistic with litz -> rejected as well.
+    if fill > FILL:
+        reasons.append(f"window: fill {fill:.2f} > {FILL}")
     if t_hot > T_HOT_MAX:
         reasons.append(f"thermal: {t_hot:.0f} degC")
-    if fill > FILL_MARGINAL or t_hot > T_HOT_MAX:
+    if reasons:
         verdict = "no"
-    elif reasons:
-        verdict = "marginal"
     else:
         verdict = "yes"
 
@@ -230,7 +244,7 @@ def main():
             f"| {r['dT_K']:.0f} | {r['T_hot_C']:.0f} | {r['feasible']} | {r['reason']} |")
 
     lines += ["", f"Sensitivity 3F36 core loss with alpha = {ALPHA_3F36_SENS} "
-              "(instead of the upper bound alpha = 1):", ""]
+              "(instead of the conservative alpha = 1):", ""]
     for c in CORES:
         r = design(c, "3F36", alpha=ALPHA_3F36_SENS)
         lines.append(f"- {c}: P_core = {r['P_core_W']:.3f} W")

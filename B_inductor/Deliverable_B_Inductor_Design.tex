@@ -52,17 +52,22 @@ by the fill factor.
 \toprule
  & 3F3 & 3F36 & Source\\
 \midrule
-$B_{sat}$ at \SI{100}{\celsius} & $\approx\SI{370}{mT}$ (typ.) & \SI{340}{mT} (min.), $\approx\SI{420}{mT}$ (typ.) & material spec p.~1; core spec p.~2\\
+$B_{sat}$ at \SI{100}{\celsius} & $\approx\SI{370}{mT}$ (typ.) & \SI{340}{mT} (min.), $\approx\SI{420}{mT}$ (typ.) & material spec p.~1; core spec p.~2 (3F36 not listed for E65)\\
 $B_{\max}=0.8\,B_{sat}$ (used) & \SI{296}{mT} & \SI{272}{mT} & \\
 $\mu_i$ & 2000 & 1600 & material spec p.~1\\
-Loss reference & $\le\SI{80}{kW/m^3}$ (\SI{100}{kHz}, \SI{100}{mT}) & $\approx\SI{700}{kW/m^3}$ (\SI{500}{kHz}, \SI{100}{mT}) & material spec p.~1\\
-Steinmetz $\beta$ & 2.7 (slope of Fig.~6) & 2.96 (from 50/\SI{100}{mT} at \SI{500}{kHz}) & \\
+Loss reference & $\le\SI{80}{kW/m^3}$ (\SI{100}{kHz}, \SI{100}{mT}, max.) & max.\ W/set at \SI{500}{kHz}, 50/\SI{100}{mT}, e.g.\ PQ50/50: \SI{1430}{kW/m^3} at \SI{100}{mT} & material spec p.~1; core spec p.~2\\
+Steinmetz $\beta$ & 2.7 (slope of Fig.~6) & 2.7--2.9 (from the two points per core) & \\
 \bottomrule
 \end{tabular}
 \end{center}
+For both materials the maximum loss values of the datasheets are used. For E65/32/27, which has no 3F36 entry,
+the typical material values (\SI{90}{} and \SI{700}{kW/m^3} at 50 and \SI{100}{mT}, \SI{500}{kHz}) are used.
 3F36 has no loss data below \SI{500}{kHz}, so the frequency exponent $\alpha$ has to be assumed.
-$\alpha=1$ (constant energy loss per cycle) is used as an upper bound; $\alpha=2$ gives 5 times lower core
+$\alpha=1$ (constant energy loss per cycle) is used as the conservative choice; $\alpha=2$ gives 5 times lower core
 loss. For 3F3, the reference point is at \SI{100}{kHz}, so $\alpha$ is not needed.
+Compared at \SI{100}{kHz}, \SI{100}{mT} and \SI{100}{\celsius}: 3F3 $\le\SI{80}{kW/m^3}$, 3F36 (PQ50/50 maximum)
+\SI{290}{kW/m^3} with $\alpha=1$ or \SI{57}{kW/m^3} with $\alpha=2$. Without data at \SI{100}{kHz} it cannot be
+said which material has lower loss there.
 For 3F36 the guaranteed minimum $B_{sat}$ of the core specification is used; for 3F3 no minimum is given, so
 the typical value is used. This makes 3F3 look better in the number of turns (see Sec.~5).
 
@@ -71,7 +76,7 @@ the typical value is used. This makes 3F3 look better in the number of turns (se
 $N=\left\lceil L I_{trip}/(B_{\max}A_e)\right\rceil$, rounded up so that $B_{pk}=L I_{trip}/(N A_e)\le B_{\max}$.
 
 \textbf{Step 2 -- air gap.}
-$l_g=\mu_0 N^2 A_e/L-l_e/\mu_r$ (workshop slide 37). The ferrite term is only 2--6\,\% of $l_g$, so $L$ is set by
+$l_g=\mu_0 N^2 A_e/L-l_e/\mu_r$ (workshop slide 37). The ferrite term is only 1.5--6\,\% of $l_g$, so $L$ is set by
 the gap and is insensitive to the tolerance and temperature drift of $\mu_r$. The gap is made with
 (3D-printed) spacers between the two core halves, so it appears in the centre leg and in the outer legs and each
 spacer is about $l_g/2$ (assuming the outer legs together have about the same cross-section as the centre leg).
@@ -88,10 +93,10 @@ every turn passes once through each window.
 \textbf{Step 4 -- core loss.}
 The \SI{50}{Hz} flux swing causes negligible loss; the loss comes from the \SI{100}{kHz} ripple
 $\hat B(\theta)=L\,\Delta I_L(\theta)/(2 N A_e)$ with $\Delta I_L(\theta)=v_{in}(1-v_{in}/V_o)/(L f_{sw})$
-(assignment Eq.~8). $P_v=P_{v,ref}(f/f_{ref})^\alpha(\hat B/B_{ref})^\beta$ is evaluated at each point of the
+($\hat B=\Delta B/2$, assignment Eq.~8). $P_v=P_{v,ref}(f/f_{ref})^\alpha(\hat B/B_{ref})^\beta$ is evaluated at each point of the
 half line cycle and averaged, $P_{core}=\overline{P_v}\,V_e$.
 Since $N A_e\approx L I_{trip}/B_{\max}$ for every core, $\hat B$ is almost the same for all designs
-(max.\ \SIrange{53}{58}{mT}); the core loss therefore scales with the core volume.
+(max.\ \SIrange{51}{59}{mT}); the core loss therefore scales with the core volume.
 
 \textbf{Step 5 -- copper loss.}
 $P_{Cu}=I_{in,rms}^2 R_{DC}+F_r R_{DC}\,\overline{\Delta I_{L,rms}^2}$ (workshop slide 31), with
@@ -100,8 +105,9 @@ the line cycle. $\rho$ is taken at the hot-spot temperature:
 $\rho_{100}=1.72\cdot10^{-8}(1+0.00393\cdot80)=\SI{2.26e-8}{\ohm m}$, consistent with checking $B_{sat}$ at
 \SI{100}{\celsius}. Skin depth $\delta=\sqrt{\rho/(\pi\mu_0 f)}=\SI{0.24}{mm}$; with the strand diameter
 $\Delta=0.2/0.24=0.83$ and $m=1$, Dowell gives $F_r=1.04$. The litz strands are individually insulated, so the
-skin effect acts per strand. Proximity between strands and layers is not covered by $m=1$; since the HF ripple is
-small ($\approx\SI{0.1}{W}$), this does not change the result.
+skin effect acts per strand. Proximity between strands and layers (and the field of the gap) is not covered by $m=1$, so the real $F_r$
+is higher. This is an assumption: if $F_r$ were 5 instead of 1.04, the HF copper loss of PQ50/50 would rise from
+0.09 to about \SI{0.4}{W} and $\Delta T$ by about \SI{3}{K}, which does not change the verdict.
 
 \textbf{Step 6 -- temperature.}
 $\Delta T=R_{th}(P_{core}+P_{Cu})$ with $R_{th}=0.0457/\sqrt{V_e[\si{m^3}]}$ (workshop slide 41, natural convection,
@@ -112,9 +118,9 @@ $N=\lceil 2.52\cdot10^{-3}/(0.272\cdot328\cdot10^{-6})\rceil=\lceil28.2\rceil=29
 $B_{pk}=\SI{265}{mT}$ at \SI{20}{A} (22\,\% below $B_{sat,\min}$), \SI{216}{mT} at $I_{L,\max}$.
 $l_g=\SI{2.68}{mm}$ ($l_g/D_3=0.13$), spacer \SI{1.34}{mm}.
 Fill $29\cdot2.51/433=0.17$.
-$\hat B_{\max}=\SI{53}{mT}$, $P_{core}=\SI{0.40}{W}$ (upper bound).
+$\hat B_{\max}=\SI{53}{mT}$, $P_{core}=\SI{0.98}{W}$ (maximum loss data, $\alpha=1$; \SI{0.20}{W} with $\alpha=2$).
 $R_{DC}=\SI{26.2}{m\ohm}$, $P_{Cu}=2.52+0.09=\SI{2.61}{W}$.
-$R_{th}=\SI{7.5}{K/W}$, $\Delta T=\SI{23}{K}$, $T_{hot}\approx\SI{48}{\celsius}$.
+$R_{th}=\SI{7.5}{K/W}$, $\Delta T=\SI{27}{K}$, $T_{hot}\approx\SI{52}{\celsius}$.
 
 \section*{4. Decision table}
 \begin{center}
@@ -125,18 +131,18 @@ $R_{th}=\SI{7.5}{K/W}$, $\Delta T=\SI{23}{K}$, $T_{hot}\approx\SI{48}{\celsius}$
 Core & Mat. & $N$ & $N_{window}$ & $l_g$ & $B_{pk}$ @\SI{20}{A} & Sat.\ margin & Fill & $P_{core}$ & $P_{Cu}$ & $\Delta T$ & Feasible\\
  & & & (fill 0.3) & (\si{mm}) & (\si{mT}) & & & (\si{W}) & (\si{W}) & (\si{K}) & \\
 \midrule
-PQ40/40   & 3F3  & 43 & 38 & 3.66 & 292 & 21\,\% & 0.33 & 0.20 & 3.14 & 34 & marginal (window)\\
+PQ40/40   & 3F3  & 43 & 38 & 3.66 & 292 & 21\,\% & 0.33 & 0.20 & 3.14 & 34 & no (window)\\
 PQ50/50   & 3F3  & 26 & 51 & 2.15 & 295 & 20\,\% & 0.15 & 0.38 & 2.34 & 20 & yes\\
 E55/28/21 & 3F3  & 25 & 44 & 2.14 & 286 & 23\,\% & 0.17 & 0.41 & 2.42 & 20 & yes\\
 E65/32/27 & 3F3  & 16 & 64 & 1.31 & 292 & 21\,\% & 0.07 & 0.78 & 1.90 & 14 & yes\\
-PQ40/40   & 3F36 & 47 & 38 & 4.36 & 267 & 22\,\% & 0.36 & 0.23 & 3.43 & 37 & marginal (window)\\
-\textbf{PQ50/50} & \textbf{3F36} & \textbf{29} & 51 & \textbf{2.68} & \textbf{265} & 22\,\% & \textbf{0.17} & 0.40 & 2.61 & 23 & \textbf{yes (chosen)}\\
-E55/28/21 & 3F36 & 27 & 44 & 2.49 & 264 & 22\,\% & 0.18 & 0.48 & 2.62 & 21 & yes\\
+PQ40/40   & 3F36 & 47 & 38 & 4.36 & 267 & 22\,\% & 0.36 & 0.40 & 3.43 & 39 & no (window)\\
+\textbf{PQ50/50} & \textbf{3F36} & \textbf{29} & 51 & \textbf{2.68} & \textbf{265} & 22\,\% & \textbf{0.17} & 0.98 & 2.61 & 27 & \textbf{yes (chosen)}\\
+E55/28/21 & 3F36 & 27 & 44 & 2.49 & 264 & 22\,\% & 0.18 & 1.24 & 2.62 & 27 & yes\\
 E65/32/27 & 3F36 & 18 & 64 & 1.65 & 259 & 24\,\% & 0.08 & 0.81 & 2.14 & 15 & yes\\
 \bottomrule
 \end{tabular}
 \end{center}
-Saturation margin $=1-B_{pk}/B_{sat}$ with the $B_{sat}$ values used. $P_{core}$ for 3F36 is the upper bound ($\alpha=1$).
+Saturation margin $=1-B_{pk}/B_{sat}$ with the $B_{sat}$ values used. $P_{core}$ for 3F36 with $\alpha=1$ (conservative). PQ40/40: fill above 0.3, see Sec.~5.
 
 \section*{5. Discussion and choice}
 \textbf{No option saturates}, because $N$ is chosen from the saturation limit. The question is whether these turns
@@ -144,8 +150,8 @@ fit into the window. \textbf{PQ40/40 fails on the window}: it needs 43 (3F3) or 
 of 0.3 only 38 turns of $80\times\SI{0.20}{mm}$ fit. With a fill of 0.33/0.36 it is inside the 0.3--0.4 range of
 the assignment and would only work with a very good winding; with litz this is not realistic. It also has the largest
 gap ($l_g/D_3\approx0.3$), i.e.\ the strongest fringing into the winding. It is therefore rejected.
-All other options fit with a fill below 0.2 and stay below \SI{50}{\celsius}. The losses of the feasible options
-are similar (\SIrange{2.7}{3.1}{W}): the larger cores have less copper loss (fewer turns) but more core loss
+All other options fit with a fill below 0.2 and stay below about \SI{52}{\celsius}. The losses of the feasible options
+are similar (\SIrange{2.7}{3.9}{W}): the larger cores have less copper loss (fewer turns) but more core loss
 (more volume at the same $\hat B$).
 
 \textbf{Core size.} Following the rule ``smallest core that fits with margin'', PQ50/50 is chosen
@@ -157,8 +163,9 @@ is placed next to the board and connected to the pads of L101; the core size is 
 \textbf{Material.} In the table 3F3 needs fewer turns, but only because its typical $B_{sat}$ (\SI{370}{mT}) is compared
 with the guaranteed minimum of 3F36 (\SI{340}{mT}); with typical values for both (3F36: \SI{420}{mT}), 3F36 would need
 fewer turns. The two remaining arguments are weighted by their consequence:
-3F3 has measured loss data at \SI{100}{kHz}, while the 3F36 core loss is extrapolated. Even as an upper bound, the core
-loss is only \SI{0.4}{W} of \SI{3}{W}; an error here changes the temperature by a few kelvin.
+3F3 has measured loss data at \SI{100}{kHz}, while the 3F36 core loss is extrapolated. With conservative values
+(datasheet maximum, $\alpha=1$) 3F36 makes the PQ50/50 inductor about \SI{7}{K} warmer than 3F3 (\SI{52}{} instead of
+\SI{45}{\celsius}), still far below \SI{100}{\celsius}; an error here costs a few kelvin.
 3F36 has a guaranteed $B_{sat}$ at \SI{100}{\celsius}. An error here means saturation at the trip current, a collapse of
 $L$ and a current rise faster than the protection, which is the failure mode this design must exclude and which is
 tested on the bench. \textbf{Therefore PQ50/50 in 3F36 is chosen.}
@@ -171,7 +178,7 @@ Turns & 29\\
 Wire & litz $80\times\SI{0.20}{mm}$, $A_{Cu}=\SI{2.51}{mm^2}$\\
 Layers & 3 (about 13/13/3 turns), estimated, see below\\
 Gap & total $l_g\approx\SI{2.7}{mm}$, spacer $\approx\SI{1.3}{mm}$ in all three legs; adjust until $L=\SI{126}{\micro H}$\\
-Expected & $B_{pk}=\SI{265}{mT}$ at \SI{20}{A}, $P\approx\SI{3.0}{W}$, $T_{hot}\approx\SI{48}{\celsius}$ at \SI{25}{\celsius} ambient\\
+Expected & $B_{pk}=\SI{265}{mT}$ at \SI{20}{A}, $P\approx\SI{3.6}{W}$, $T_{hot}\approx\SI{52}{\celsius}$ at \SI{25}{\celsius} ambient\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -191,15 +198,16 @@ current-ramp test and find the current at which $L$ drops by 10\,\%. The predict
 Assumption & Reason / effect\\
 \midrule
 $B_{sat}$: 3F36 min.\ \SI{340}{mT}, 3F3 typ.\ \SI{370}{mT} & no minimum given for 3F3; favours 3F3 in $N$\\
-3F36 loss: $\alpha=1$ & no data below \SI{500}{kHz}; upper bound, core loss small in any case\\
-3F3 loss: $\beta=2.7$ from Fig.~6, reference $\le\SI{80}{kW/m^3}$ & read from the curve; reference is the datasheet maximum\\
+3F36 loss: $\alpha=1$, max.\ W/set at \SI{500}{kHz} & no data below \SI{500}{kHz}; conservative, core loss $\le\SI{1.3}{W}$\\
+No 3F3 data in the core specs, no 3F36 for E65 & material spec values used instead\\
+3F3 loss: $\beta=2.7$ from Fig.~6, reference $\le\SI{80}{kW/m^3}$ & read from the curve; the \SI{100}{kHz} curve starts at $\approx\SI{60}{mT}$, so it is slightly extrapolated\\
 Steinmetz on the local ripple, averaged over the line cycle & workshop: SE gives a good first estimate; DC bias not included\\
 Fringing not calculated & increases $L$; spacer is adjusted with the measured $L$\\
 Spacer $=l_g/2$ & assumes outer-leg area $\approx$ centre-leg area\\
 Fill factor 0.3 & lower end of the assignment range (litz, bobbin)\\
 MLT from the mean winding radius, bobbin neglected & slightly overestimates $R_{DC}$\\
 $\rho_{Cu}$ at \SI{100}{\celsius} & consistent with the hot-spot check; +31\,\% vs.\ \SI{20}{\celsius}\\
-Dowell with $m=1$ & proximity between strands/layers neglected; HF copper loss $\approx\SI{0.1}{W}$\\
+Dowell with $m=1$ & proximity and gap field neglected; with $F_r=5$: $+\SI{0.3}{W}$, $+\SI{3}{K}$\\
 $R_{th}$ empirical, $T_{amb}=\SI{25}{\celsius}$ & surface average; the inner winding is warmer\\
 Number of layers & estimated without bobbin/litz data; checked when winding\\
 \bottomrule
