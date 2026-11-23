@@ -44,8 +44,8 @@ $A_e$, $l_e$, $V_e$ and the dimensions are from the Ferroxcube product specifica
 The window area and the mean length per turn (MLT) are not given and are derived from the dimensions:
 PQ: $w=(D_2-D_3)/2$, $h=H_2$, $\text{MLT}=\pi(D_3+w)$; E: $w=(B-C)/2$, $h=2E$,
 $\text{MLT}=2(C+F)+\pi w$ (turns at the mean radius of the winding; since the length of a turn grows linearly
-with the radius, the mean length is the length at the mean radius). The bobbin wall is neglected here and covered
-by the fill factor.
+with the radius, the mean length is the length at the mean radius). The bobbin is neglected in the MLT; it is
+taken into account in the layer check (Step 3).
 
 \begin{center}
 \small
@@ -90,6 +90,11 @@ Litz $80\times\SI{0.20}{mm}$ ($A_{Cu}=\SI{2.51}{mm^2}$, $J=\SI{4.8}{A/mm^2}$ at 
 $90\times\SI{0.10}{mm}$ has only \SI{0.71}{mm^2} and $200\times\SI{0.20}{mm}$ (\SI{6.3}{mm^2}) is unnecessarily large.
 Fill $=N A_{Cu}/A_W$ must be $\le0.3$ (fit), $0.3$--$0.4$ is marked marginal. Only one window counts, because
 every turn passes once through each window.
+In addition, the turns are placed geometrically. The bobbin is 3D-printed; \SI{2}{mm} next to the centre leg and
+\SI{2}{mm} at the top and the bottom of the window cannot be used, and the litz has an outer diameter of
+\SI{2.47}{mm}, \SI{2.50}{mm} with margin (both: T.~Geboers, e-mail to the group, Nov.~2026). With the turns side by
+side (no nesting, conservative): turns per layer $=\lfloor(h-2\cdot2)/2.5\rfloor$, layers $=\lfloor(w-2)/2.5\rfloor$,
+$N_{layers}=$ turns per layer $\times$ layers.
 
 \textbf{Step 4 -- core loss.}
 The \SI{50}{Hz} flux swing causes negligible loss; the loss comes from the \SI{100}{kHz} ripple
@@ -118,7 +123,8 @@ surface average). $T_{hot}=T_{amb}+\Delta T$ with $T_{amb}=\SI{25}{\celsius}$ (o
 $N=\lceil 2.52\cdot10^{-3}/(0.272\cdot328\cdot10^{-6})\rceil=\lceil28.2\rceil=29$,
 $B_{pk}=\SI{265}{mT}$ at \SI{20}{A} (22\,\% below $B_{sat,\min}$), \SI{216}{mT} at $I_{L,\max}$.
 $l_g=\SI{2.68}{mm}$ ($l_g/D_3=0.13$), spacer \SI{1.34}{mm}.
-Fill $29\cdot2.51/433=0.17$.
+Fill $29\cdot2.51/433=0.17$; usable window $10.0\times\SI{32.1}{mm}$ $\Rightarrow$ 12 turns per layer, max.\ 4 layers
+($N_{layers}=48$), 29 turns need 3 layers.
 $\hat B_{\max}=\SI{53}{mT}$, $P_{core}=\SI{0.98}{W}$ (maximum loss data, $\alpha=1$; \SI{0.20}{W} with $\alpha=2$).
 $R_{DC}=\SI{26.2}{m\ohm}$, $P_{Cu}=2.52+0.09=\SI{2.61}{W}$.
 $R_{th}=\SI{7.5}{K/W}$, $\Delta T=\SI{27}{K}$, $T_{hot}\approx\SI{52}{\celsius}$.
@@ -127,29 +133,30 @@ $R_{th}=\SI{7.5}{K/W}$, $\Delta T=\SI{27}{K}$, $T_{hot}\approx\SI{52}{\celsius}$
 \begin{center}
 \small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llcccccccccl@{}}
+\begin{tabular}{@{}llccccccccccl@{}}
 \toprule
-Core & Mat. & $N$ & $N_{window}$ & $l_g$ & $B_{pk}$ @\SI{20}{A} & Sat.\ margin & Fill & $P_{core}$ & $P_{Cu}$ & $\Delta T$ & Feasible\\
- & & & (fill 0.3) & (\si{mm}) & (\si{mT}) & & & (\si{W}) & (\si{W}) & (\si{K}) & \\
+Core & Mat. & $N$ & $N_{window}$ & $N_{layers}$ & $l_g$ & $B_{pk}$ @\SI{20}{A} & Sat.\ margin & Fill & $P_{core}$ & $P_{Cu}$ & $\Delta T$ & Feasible\\
+ & & & (fill 0.3) & (bobbin) & (\si{mm}) & (\si{mT}) & & & (\si{W}) & (\si{W}) & (\si{K}) & \\
 \midrule
-PQ40/40   & 3F3  & 43 & 38 & 3.66 & 292 & 21\,\% & 0.33 & 0.20 & 3.14 & 34 & no (window)\\
-PQ50/50   & 3F3  & 26 & 51 & 2.15 & 295 & 20\,\% & 0.15 & 0.38 & 2.34 & 20 & yes\\
-E55/28/21 & 3F3  & 25 & 44 & 2.14 & 286 & 23\,\% & 0.17 & 0.41 & 2.42 & 20 & yes\\
-E65/32/27 & 3F3  & 16 & 64 & 1.31 & 292 & 21\,\% & 0.07 & 0.78 & 1.90 & 14 & yes\\
-PQ40/40   & 3F36 & 47 & 38 & 4.36 & 267 & 22\,\% & 0.36 & 0.40 & 3.43 & 39 & no (window)\\
-\textbf{PQ50/50} & \textbf{3F36} & \textbf{29} & 51 & \textbf{2.68} & \textbf{265} & 22\,\% & \textbf{0.17} & 0.98 & 2.61 & 27 & \textbf{yes (chosen)}\\
-E55/28/21 & 3F36 & 27 & 44 & 2.49 & 264 & 22\,\% & 0.18 & 1.24 & 2.62 & 27 & yes\\
-E65/32/27 & 3F36 & 18 & 64 & 1.65 & 259 & 24\,\% & 0.08 & 0.81 & 2.14 & 15 & yes\\
+PQ40/40   & 3F3  & 43 & 38 & 30 & 3.66 & 292 & 21\,\% & 0.33 & 0.20 & 3.14 & 34 & no (window)\\
+PQ50/50   & 3F3  & 26 & 51 & 48 & 2.15 & 295 & 20\,\% & 0.15 & 0.38 & 2.34 & 20 & yes\\
+E55/28/21 & 3F3  & 25 & 44 & 39 & 2.14 & 286 & 23\,\% & 0.17 & 0.41 & 2.42 & 20 & yes\\
+E65/32/27 & 3F3  & 16 & 64 & 64 & 1.31 & 292 & 21\,\% & 0.07 & 0.78 & 1.90 & 14 & yes\\
+PQ40/40   & 3F36 & 47 & 38 & 30 & 4.36 & 267 & 22\,\% & 0.36 & 0.40 & 3.43 & 39 & no (window)\\
+\textbf{PQ50/50} & \textbf{3F36} & \textbf{29} & 51 & 48 & \textbf{2.68} & \textbf{265} & 22\,\% & \textbf{0.17} & 0.98 & 2.61 & 27 & \textbf{yes (chosen)}\\
+E55/28/21 & 3F36 & 27 & 44 & 39 & 2.49 & 264 & 22\,\% & 0.18 & 1.24 & 2.62 & 27 & yes\\
+E65/32/27 & 3F36 & 18 & 64 & 64 & 1.65 & 259 & 24\,\% & 0.08 & 0.81 & 2.14 & 15 & yes\\
 \bottomrule
 \end{tabular}
 \end{center}
-Saturation margin $=1-B_{pk}/B_{sat}$ with the $B_{sat}$ values used. $P_{core}$ for 3F36 with $\alpha=1$ (conservative). PQ40/40: fill above 0.3, see Sec.~5.
+Saturation margin $=1-B_{pk}/B_{sat}$ with the $B_{sat}$ values used. $P_{core}$ for 3F36 with $\alpha=1$ (conservative). PQ40/40: fill above 0.3 and more turns than fit in the layers, see Sec.~5.
 
 \section*{5. Discussion and choice}
 \textbf{No option saturates}, because $N$ is chosen from the saturation limit. The question is whether these turns
 fit into the window. \textbf{PQ40/40 fails on the window}: it needs 43 (3F3) or 47 (3F36) turns, but at a fill factor
 of 0.3 only 38 turns of $80\times\SI{0.20}{mm}$ fit. With a fill of 0.33/0.36 it is inside the 0.3--0.4 range of
-the assignment and would only work with a very good winding; with litz this is not realistic. It also has the largest
+the assignment and would only work with a very good winding; with litz this is not realistic. The layer check confirms
+this: with the bobbin only $3\times10=30$ turns fit. It also has the largest
 gap ($l_g/D_3\approx0.3$), i.e.\ the strongest fringing into the winding. It is therefore rejected.
 All other options fit with a fill below 0.2 and stay below about \SI{52}{\celsius}. The losses of the feasible options
 are similar (\SIrange{2.7}{3.9}{W}): the larger cores have less copper loss (fewer turns) but more core loss
@@ -157,9 +164,10 @@ are similar (\SIrange{2.7}{3.9}{W}): the larger cores have less copper loss (few
 
 \textbf{Core size.} Following the rule ``smallest core that fits with margin'', PQ50/50 is chosen
 (\SI{37.1}{cm^3}, compared with \SI{44}{cm^3} for E55/28/21 and \SI{79}{cm^3} for E65/32/27). It also has a moderate gap
-($l_g/D_3=0.13$) and 29 turns in about three layers, which can be wound by hand in the lab.
+($l_g/D_3=0.13$) and 29 turns in three layers, which can be wound by hand in the lab.
 The TIDA-01604 board uses toroidal inductors with their own footprint (TIDUE54B, Sec.~3.1), so the PQ inductor
-is placed next to the board and connected to the pads of L101; the core size is therefore not limited by the board.
+is placed next to the board and connected to the pads of L101 (confirmed by T.~Geboers); the core size is therefore
+not limited by the board.
 
 \textbf{Material.} In the table 3F3 needs fewer turns, but only because its typical $B_{sat}$ (\SI{370}{mT}) is compared
 with the guaranteed minimum of 3F36 (\SI{340}{mT}); with typical values for both (3F36: \SI{420}{mT}), 3F36 would need
@@ -177,15 +185,15 @@ tested on the bench. \textbf{Therefore PQ50/50 in 3F36 is chosen.}
 \toprule
 Turns & 29\\
 Wire & litz $80\times\SI{0.20}{mm}$, $A_{Cu}=\SI{2.51}{mm^2}$\\
-Layers & 3 (about 13/13/3 turns), estimated, see below\\
+Layers & 3 (12/12/5 turns), see below\\
 Gap & total $l_g\approx\SI{2.7}{mm}$, spacer $\approx\SI{1.3}{mm}$ in all three legs; adjust until $L=\SI{126}{\micro H}$\\
 Expected & $B_{pk}=\SI{265}{mT}$ at \SI{20}{A}, $P\approx\SI{3.6}{W}$, $T_{hot}\approx\SI{52}{\celsius}$ at \SI{25}{\celsius} ambient\\
 \bottomrule
 \end{tabular}
 \end{center}
-Layer estimate (no bobbin or litz data available): winding width $\approx36.1-2\cdot1.5=\SI{33}{mm}$, litz outer
-diameter $\approx\SI{2.5}{mm}$ $\Rightarrow$ about 13 turns per layer; radial build $3\cdot2.5=\SI{7.5}{mm}$ of about
-\SI{11}{mm} available. Litz ends are stripped of enamel before soldering and left long enough to reach the board.
+Layers (bobbin and litz data: T.~Geboers, see Step 3): winding width $36.1-2\cdot2=\SI{32.1}{mm}$, litz outer
+diameter \SI{2.5}{mm} $\Rightarrow$ 12 turns per layer; radial build $3\cdot2.5=\SI{7.5}{mm}$ of
+$12.0-2=\SI{10.0}{mm}$ available. Litz ends are stripped of enamel before soldering and left long enough to reach the board.
 
 \textbf{Verification in the lab (Mon 30 Nov):} measure $L$ at small signal and adjust the spacer; measure $L(I)$ with the
 current-ramp test and find the current at which $L$ drops by 10\,\%. The prediction is that this happens well above
@@ -199,7 +207,7 @@ current-ramp test and find the current at which $L$ drops by 10\,\%. The predict
 Assumption & Reason / effect\\
 \midrule
 $B_{sat}$: 3F36 min.\ \SI{340}{mT}, 3F3 typ.\ \SI{370}{mT} & no minimum given for 3F3; favours 3F3 in $N$\\
-3F36 loss: $\alpha=1$, max.\ W/set at \SI{500}{kHz} & no data below \SI{500}{kHz}; conservative, core loss $\le\SI{1.3}{W}$\\
+3F36 loss: $\alpha=1$, max.\ W/set at \SI{500}{kHz} & no data below \SI{500}{kHz}; extrapolation accepted by T.~Geboers; conservative, core loss $\le\SI{1.3}{W}$\\
 No 3F3 data in the core specs, no 3F36 for E65 & material spec values used instead\\
 3F3 loss: $\beta=2.7$ from Fig.~6, reference $\le\SI{80}{kW/m^3}$ & read from the curve; the \SI{100}{kHz} curve starts at $\approx\SI{60}{mT}$, so it is slightly extrapolated\\
 Steinmetz on the local ripple, averaged over the line cycle & workshop: SE gives a good first estimate; DC bias not included\\
@@ -210,7 +218,7 @@ MLT from the mean winding radius, bobbin neglected & slightly overestimates $R_{
 $\rho_{Cu}$ at \SI{100}{\celsius} & consistent with the hot-spot check; +31\,\% vs.\ \SI{20}{\celsius}\\
 Dowell with $m=1$ & proximity and gap field neglected; with $F_r=5$: $+\SI{0.3}{W}$, $+\SI{3}{K}$\\
 $R_{th}$ empirical, $T_{amb}=\SI{25}{\celsius}$ & surface average; the inner winding is warmer\\
-Number of layers & estimated without bobbin/litz data; checked when winding\\
+Layer check: litz \SI{2.5}{mm}, bobbin \SI{2}{mm} & data from T.~Geboers; turns side by side, no nesting (conservative)\\
 \bottomrule
 \end{tabularx}
 \end{center}

@@ -48,6 +48,12 @@ LITZ = {
     "90x0.10": (90, 0.10),
     "200x0.20": (200, 0.20),
 }
+# Outer diameter of the litz (mm): 80x0.20 is 2.47 mm, 2.50 mm with margin
+# (T. Geboers, e-mail to group 1, Nov 2026). Not known for the other two.
+LITZ_OD = {"80x0.20": 2.50}
+# 3D-printed bobbin: 2 mm next to the centre leg and 2 mm at the top and the
+# bottom of the window cannot be used for the winding (same e-mail).
+BOBBIN = 2.0        # mm
 
 # ---------------------------------------------------------------------------
 # Core geometry, Ferroxcube product specifications (2016), page 1
@@ -175,6 +181,17 @@ def design(core_name, mat_name, litz="80x0.20", alpha=None):
     fill = n * a_cu / aw
     n_window_max = math.floor(FILL * aw / a_cu)
 
+    # Step 3b: layer check with the bobbin and the litz diameter
+    # (round wire side by side, no nesting -> conservative)
+    if litz in LITZ_OD:
+        d_od = LITZ_OD[litz]
+        turns_per_layer = math.floor((h - 2 * BOBBIN) / d_od)
+        layers_max = math.floor((w - BOBBIN) / d_od)
+        n_layer_max = turns_per_layer * layers_max
+        layers = math.ceil(n / turns_per_layer)
+    else:
+        turns_per_layer = layers_max = n_layer_max = layers = None
+
     # Step 4: core loss, averaged over the line cycle
     pv_avg, irip2 = line_cycle_averages(n, ae, mat, alpha)
     p_core = pv_avg * ve
@@ -199,6 +216,9 @@ def design(core_name, mat_name, litz="80x0.20", alpha=None):
     # good winding, which is not realistic with litz -> rejected as well.
     if fill > FILL:
         reasons.append(f"window: fill {fill:.2f} > {FILL}")
+    if n_layer_max is not None and n > n_layer_max:
+        reasons.append(f"layers: {n} turns > {n_layer_max} "
+                       f"({layers_max} x {turns_per_layer})")
     if t_hot > T_HOT_MAX:
         reasons.append(f"thermal: {t_hot:.0f} degC")
     if reasons:
@@ -213,6 +233,8 @@ def design(core_name, mat_name, litz="80x0.20", alpha=None):
         B_LMAX_mT=b_lmax * 1e3,
         lg_mm=lg * 1e3, spacer_mm=lg * 1e3 / 2, lg_over_leg=lg * 1e3 / leg,
         Aw_mm2=aw, MLT_mm=mlt, Acu_mm2=a_cu, fill=fill,
+        turns_per_layer=turns_per_layer, layers_max=layers_max,
+        N_layer_max=n_layer_max, layers=layers,
         J_A_mm2=I_RMS_DESIGN / a_cu,
         P_core_W=p_core, R_dc_mOhm=r_dc * 1e3, Fr=fr,
         P_cu_dc_W=p_cu_dc, P_cu_ac_W=p_cu_ac, P_cu_W=p_cu, P_tot_W=p_tot,
@@ -232,13 +254,16 @@ def main():
             writer.writerow({k: (f"{v:.4g}" if isinstance(v, float) else v)
                              for k, v in r.items()})
 
-    head = ("| Core | Mat. | N | N_max,window | B_pk @20 A (mT) | Sat. margin | l_g (mm) "
+    head = ("| Core | Mat. | N | N_max,window | N_max,layers | Layers "
+            "| B_pk @20 A (mT) | Sat. margin | l_g (mm) "
             "| Fill | P_core (W) | P_cu (W) | dT (K) | T_hot (degC) | Feasible | Reason |")
-    sep = "|" + "---|" * 14
+    sep = "|" + "---|" * 16
     lines = [head, sep]
     for r in rows:
         lines.append(
             f"| {r['core']} | {r['material']} | {r['N']} | {r['N_window_max']} "
+            f"| {r['N_layer_max']} ({r['layers_max']} x {r['turns_per_layer']}) "
+            f"| {r['layers']} "
             f"| {r['B_trip_mT']:.0f} | {r['sat_margin_pct']:.0f} % | {r['lg_mm']:.2f} "
             f"| {r['fill']:.2f} | {r['P_core_W']:.2f} | {r['P_cu_W']:.2f} "
             f"| {r['dT_K']:.0f} | {r['T_hot_C']:.0f} | {r['feasible']} | {r['reason']} |")
