@@ -1,0 +1,28 @@
+<projectSpec>
+  <project
+        name="pfc_group1"
+        device="TMS320F280049C"
+        outputFormat="ELF"
+        launchWizard="False"
+        >
+    <configuration name="RAM"
+        compilerBuildOptions="-v28 -ml -mt --float_support=fpu32 --tmu_support=tmu0 --vcu_support=vcu0 --fp_mode=relaxed --gen_func_subsections=on --c11 -O2 --define=CPU1 --define=DEBUG --diag_warning=225 --diag_suppress=10063 --display_error_number -I${FW_ROOT}/src -I${FW_ROOT}/ti -I${FW_ROOT}/ti/driverlib"
+        linkerBuildOptions="--entry_point code_start --stack_size=0x3F8 --heap_size=0x200 -llibc.a" />
+
+    <pathVariable name="FW_ROOT" path="." scope="project" />
+
+    <!-- files stay in the Git repository, CCS only links them -->
+    <file action="link" path="src/main.c"    targetDirectory="src" />
+    <file action="link" path="src/control.c" targetDirectory="src" />
+    <file action="link" path="src/control.h" targetDirectory="src" />
+    <file action="link" path="src/hw.c"      targetDirectory="src" />
+    <file action="link" path="src/hw.h"      targetDirectory="src" />
+    <file action="link" path="src/config.h"  targetDirectory="src" />
+    <file action="link" path="ti/device.c"   targetDirectory="ti" />
+    <file action="link" path="ti/device.h"   targetDirectory="ti" />
+    <file action="link" path="ti/f28004x_codestartbranch.asm" targetDirectory="ti" />
+    <file action="link" path="ti/28004x_generic_ram_lnk.cmd"  targetDirectory="" />
+    <file action="link" path="ti/driverlib/driverlib_eabi.lib" targetDirectory="" />
+    <file action="copy" path="ti/TMS320F280049C.ccxml" targetDirectory="targetConfigs" />
+  </project>
+</projectSpec>

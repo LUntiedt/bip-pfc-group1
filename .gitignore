@@ -25,3 +25,5 @@ C_firmware/**/Debug/
 C_firmware/**/Release/
 C_firmware/**/.launches/
 C_firmware/**/targetConfigs/*.ccxml.bak
+# Firmware build output
+C_firmware/build/
