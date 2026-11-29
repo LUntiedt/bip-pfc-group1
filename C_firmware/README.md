@@ -131,7 +131,7 @@ Averaged model without switching ripple, including the RC filter of the current 
 - Build 2, AC 230 V, P = 2.2 kW, bus fixed at 400 V: 2201 W, 9.58 A rms, PF 0.999, peak 13.5 A (without ripple)
 - Build 3, AC 230 V, 2.2 kW load, start at 325 V: 399.5 V, max 410 V, ripple 21 V pk-pk, PF 0.999
 
-The ripple fits the estimate dV = P/(2*pi*100 Hz*C*V_bus) = 19.5 V.
+The ripple fits the estimate dV = P/(2*pi*100 Hz*C*V_bus) = 9.7 V amplitude, i.e. 19.5 V peak-to-peak.
 
 ## Not included
 
