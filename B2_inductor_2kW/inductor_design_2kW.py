@@ -45,7 +45,9 @@ RIPPLE_TARGETS = [0.30, 0.20]
 # Design rules (as in Part B)
 # ---------------------------------------------------------------------------
 B_MARGIN = 0.8      # B at the saturation current <= 0.8 * B_sat(100 degC), eq. 6
-FILL = 0.3          # copper fill factor of the core window
+FILL = 0.3          # rule-of-thumb fill factor (assignment); only reported here.
+                    # With the bobbin (STEP) and the litz diameter the turns are
+                    # counted directly (layer check), which is the real limit.
 T_AMB = 25.0        # degC, open lab bench (assumption)
 RHO_CU = 1.72e-8 * (1 + 0.00393 * (T_OP - 20))   # copper at 100 degC
 
@@ -163,6 +165,8 @@ def design(core_name, L, bsat=None, n_fixed=None):
     tpl = math.floor(core["wind_h"] / LITZ_OD)
     layers_max = math.floor(core["wind_d"] / LITZ_OD)
     layers = math.ceil(n_bob / tpl)
+    n_geo_max = tpl * layers_max * core["bobbins"]        # turns that physically fit
+    fill_geo_max = n_geo_max * a_cu / core["window"]       # fill factor at that limit
     mlt = 2 * (core["tube_a"] + core["tube_b"]) + math.pi * layers * LITZ_OD
 
     # Step 4: core loss over the line cycle (eq. 8, amplitude = dB/2)
@@ -187,8 +191,6 @@ def design(core_name, L, bsat=None, n_fixed=None):
     d_t = 0.0457 / math.sqrt(ve) * (p_core + p_cu)
 
     reasons = []
-    if fill > FILL:
-        reasons.append(f"fill {fill:.2f} > {FILL}")
     if layers > layers_max:
         reasons.append(f"layers {layers} > {layers_max} per bobbin")
     if T_AMB + d_t > T_OP:
@@ -201,7 +203,7 @@ def design(core_name, L, bsat=None, n_fixed=None):
         B_Isat_mT=b_sat_i * 1e3, B_ILmax_mT=b_imax * 1e3, dB_max_mT=db_max * 1e3,
         lg_mm=lg * 1e3, spacer_mm=lg * 1e3 / 2,
         turns_per_layer=tpl, layers=layers, layers_max=layers_max,
-        fill=fill, MLT_mm=mlt, R_dc_mOhm=r_dc * 1e3,
+        fill=fill, N_geo_max=n_geo_max, fill_geo_max=fill_geo_max, MLT_mm=mlt, R_dc_mOhm=r_dc * 1e3,
         P_core_W=p_core, P_cu_W=p_cu, P_tot_W=p_core + p_cu,
         dT_K=d_t, T_hot_C=T_AMB + d_t,
         feasible="no" if reasons else "yes",
@@ -265,7 +267,9 @@ def main():
               f"dB_max = {f['dB_max_mT']:.0f} mT pp",
               f"- Losses: core {f['P_core_W']:.2f} W, copper {f['P_cu_W']:.2f} W, "
               f"T_hot ~ {f['T_hot_C']:.0f} degC at {T_AMB:.0f} degC ambient",
-              f"- Fill factor {f['fill']:.2f}"]
+              f"- Fill factor {f['fill']:.2f} (info only). Geometric limit: {f['N_geo_max']} turns "
+              f"= fill {f['fill_geo_max']:.2f}, so the 0.3 rule of thumb cannot even be reached "
+              f"with this bobbin and litz; the layer check is the real criterion."]
 
     (out_dir / "results_2kW.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))

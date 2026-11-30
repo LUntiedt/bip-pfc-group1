@@ -31,4 +31,4 @@ Final design:
 - Air gap l_g = 1.36 mm -> spacer 0.68 mm in both legs
 - B at I_sat (8.32 A) = 251 mT, at I_Lmax = 209 mT, dB_max = 63 mT pp
 - Losses: core 0.07 W, copper 0.65 W, T_hot ~ 29 degC at 25 degC ambient
-- Fill factor 0.09
+- Fill factor 0.09 (info only). Geometric limit: 72 turns = fill 0.20, so the 0.3 rule of thumb cannot even be reached with this bobbin and litz; the layer check is the real criterion.
