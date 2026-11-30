@@ -87,7 +87,7 @@ CORES = {
 #     Pv ~290 kW/m^3 at 100 kHz, 200 mT, 100 degC (material spec p. 5, table);
 #     beta ~2.9 and alpha ~1.7 read from Fig. 4 (100 and 200 kHz curves).
 #     The U46 core datasheet only lists 3C90 (B_sat min 320 mT at 100 degC);
-#     this value is used as a sensitivity check.
+#     not used, because it is a different material.
 # ---------------------------------------------------------------------------
 MATERIALS = {
     "R": dict(Bsat=0.367, mu_r=2300, Pv_ref=120e3, f_ref=100e3, B_ref=0.100,
@@ -95,12 +95,6 @@ MATERIALS = {
     "3C95": dict(Bsat=0.410, mu_r=3000, Pv_ref=290e3, f_ref=100e3, B_ref=0.200,
                  beta=2.9, alpha=1.7),
 }
-BSAT_SENS = {"3C95": 0.320}
-
-# Final choice (group 1, 30 Nov 2026): U46/40/28 in 3C95, 20 % ripple (402 uH),
-# 34 turns (2 x 17, one layer per bobbin). 34 turns keep B <= 0.8 * B_sat even
-# with the 3C90 minimum of 320 mT, so the unknown 3C95 core data is covered.
-FINAL = dict(core="U46/40/28", ripple=0.20, N=34)
 N_LINE = 2000  # points per half line cycle
 
 
@@ -144,12 +138,10 @@ def design(core_name, L, bsat=None, n_fixed=None):
     i_max = i_lmax(L)
     i_sat = MARGIN * i_max
 
-    # Step 1: turns for saturation (eq. 6). Split windings need an even N.
+    # Step 1: turns for saturation (eq. 6), rounded up
     b_max = B_MARGIN * bsat
     n_min = L * i_sat / (b_max * ae)
     n = math.ceil(n_min)
-    if core["bobbins"] > 1 and n % core["bobbins"]:
-        n += core["bobbins"] - n % core["bobbins"]
     if n_fixed is not None:
         n = n_fixed
     b_sat_i = L * i_sat / (n * ae)
@@ -161,7 +153,7 @@ def design(core_name, L, bsat=None, n_fixed=None):
     # Step 3: window fill and layers per bobbin
     a_cu = LITZ_STRANDS * math.pi * (LITZ_D / 2) ** 2          # mm^2
     fill = n * a_cu / core["window"]
-    n_bob = n // core["bobbins"]
+    n_bob = math.ceil(n / core["bobbins"])                 # turns on the fuller bobbin
     tpl = math.floor(core["wind_h"] / LITZ_OD)
     layers_max = math.floor(core["wind_d"] / LITZ_OD)
     layers = math.ceil(n_bob / tpl)
@@ -185,10 +177,14 @@ def design(core_name, L, bsat=None, n_fixed=None):
     # Step 5: copper loss (DC + Dowell for the ripple, m = 1 as in Part B)
     r_dc = RHO_CU * n * mlt * 1e-3 / (a_cu * 1e-6)
     delta = LITZ_D * 1e-3 / math.sqrt(RHO_CU / (math.pi * MU0 * F_SW))
-    p_cu = I_RMS_LEG ** 2 * r_dc + dowell_fr(delta) * r_dc * irip2
+    fr = dowell_fr(delta)
+    p_cu_dc = I_RMS_LEG ** 2 * r_dc
+    p_cu_ac = fr * r_dc * irip2
+    p_cu = p_cu_dc + p_cu_ac
 
     # Step 6: temperature (workshop slide 41)
-    d_t = 0.0457 / math.sqrt(ve) * (p_core + p_cu)
+    r_th = 0.0457 / math.sqrt(ve)
+    d_t = r_th * (p_core + p_cu)
 
     reasons = []
     if layers > layers_max:
@@ -204,7 +200,8 @@ def design(core_name, L, bsat=None, n_fixed=None):
         lg_mm=lg * 1e3, spacer_mm=lg * 1e3 / 2,
         turns_per_layer=tpl, layers=layers, layers_max=layers_max,
         fill=fill, N_geo_max=n_geo_max, fill_geo_max=fill_geo_max, MLT_mm=mlt, R_dc_mOhm=r_dc * 1e3,
-        P_core_W=p_core, P_cu_W=p_cu, P_tot_W=p_core + p_cu,
+        P_core_W=p_core, P_cu_W=p_cu, P_cu_dc_W=p_cu_dc, P_cu_ac_W=p_cu_ac, Fr=fr,
+        I_rip_rms=math.sqrt(irip2), R_th_K_W=r_th, B_hat_max_mT=db_max * 1e3 / 2, P_tot_W=p_core + p_cu,
         dT_K=d_t, T_hot_C=T_AMB + d_t,
         feasible="no" if reasons else "yes",
         reason="; ".join(reasons) if reasons else "-",
@@ -243,33 +240,15 @@ def main():
             f"| {r['P_core_W']:.2f} | {r['P_cu_W']:.2f} | {r['T_hot_C']:.0f} "
             f"| {r['feasible']} | {r['reason']} |")
 
-    lines += ["", "Sensitivity: U46 with the 3C90 core-datasheet B_sat (min 320 mT at 100 degC):", ""]
-    for L in l_values:
-        r = design("U46/40/28", L, bsat=BSAT_SENS["3C95"])
-        lines.append(f"- L = {L * 1e6:.0f} uH: N = {r['N']}, layers {r['layers']} "
-                     f"(max {r['layers_max']}), spacer {r['spacer_mm']:.2f} mm, "
-                     f"T_hot {r['T_hot_C']:.0f} degC, feasible: {r['feasible']} {r['reason']}")
-
-    f = design(FINAL["core"], l_from_ripple(FINAL["ripple"]), n_fixed=FINAL["N"])
-    lines += ["", "Turn sweep U46/40/28, 402 uH (B at I_sat against 410 mT typ. / 320 mT min.):", ""]
-    for n in range(26, 38, 2):
-        r = design("U46/40/28", l_from_ripple(0.20), n_fixed=n)
-        lines.append(f"- N = {n} ({n // 2} per leg): B = {r['B_Isat_mT']:.0f} mT "
-                     f"({r['B_Isat_mT'] / 410:.2f} / {r['B_Isat_mT'] / 320:.2f} of B_sat), "
-                     f"spacer {r['spacer_mm']:.2f} mm, P_core {r['P_core_W']:.2f} W, "
-                     f"P_cu {r['P_cu_W']:.2f} W, layers {r['layers']}")
-    lines += ["", "Final design:", "",
-              f"- {f['core']} in {f['material']}, L = {f['L_uH']:.0f} uH, N = {f['N']} "
-              f"({f['N_per_bobbin']} per bobbin, {f['layers']} layer, max {f['turns_per_layer']} per layer)",
-              f"- Litz 80 x 0.20 mm, MLT {f['MLT_mm']:.0f} mm, R_dc {f['R_dc_mOhm']:.0f} mOhm (100 degC)",
-              f"- Air gap l_g = {f['lg_mm']:.2f} mm -> spacer {f['spacer_mm']:.2f} mm in both legs",
-              f"- B at I_sat ({f['I_sat']:.2f} A) = {f['B_Isat_mT']:.0f} mT, at I_Lmax = {f['B_ILmax_mT']:.0f} mT, "
-              f"dB_max = {f['dB_max_mT']:.0f} mT pp",
-              f"- Losses: core {f['P_core_W']:.2f} W, copper {f['P_cu_W']:.2f} W, "
-              f"T_hot ~ {f['T_hot_C']:.0f} degC at {T_AMB:.0f} degC ambient",
-              f"- Fill factor {f['fill']:.2f} (info only). Geometric limit: {f['N_geo_max']} turns "
-              f"= fill {f['fill_geo_max']:.2f}, so the 0.3 rule of thumb cannot even be reached "
-              f"with this bobbin and litz; the layer check is the real criterion."]
+    lines += ["", "U46/40/28, turns varied (B at I_sat against 0.8 * 410 mT = 328 mT):", ""]
+    for ratio, L in zip(RIPPLE_TARGETS, l_values):
+        for n in range(design("U46/40/28", L)["N"], design("U46/40/28", L)["N"] + 9, 2):
+            r = design("U46/40/28", L, n_fixed=n)
+            lines.append(f"- L = {L * 1e6:.0f} uH, N = {n}: B = {r['B_Isat_mT']:.0f} mT "
+                         f"({r['B_Isat_mT'] / 410:.2f} of B_sat), spacer {r['spacer_mm']:.2f} mm, "
+                         f"P_core {r['P_core_W']:.2f} W, P_cu {r['P_cu_W']:.2f} W")
+    lines += ["", "Fill factor is reported for information only. With the bobbin (STEP) and the "
+              "litz diameter the turns are counted directly (layer check), which is the real limit."]
 
     (out_dir / "results_2kW.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
